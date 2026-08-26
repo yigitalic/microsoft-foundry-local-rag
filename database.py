@@ -8,7 +8,7 @@ def init_db():
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     
-    # 1. Dokümanlar tablosu (Parent-Child ilişkisi dahil)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS documents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -24,7 +24,7 @@ def init_db():
         )
     """)
     
-    # 2. Sohbet oturumları tablosu
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS chat_sessions (
             id TEXT PRIMARY KEY,
@@ -33,7 +33,7 @@ def init_db():
         )
     """)
     
-    # 3. Sohbet mesajları tablosu
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS chat_messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -49,7 +49,7 @@ def init_db():
     conn.close()
     print("[SİSTEM] Veritabanı V3.0 şemasıyla başlatıldı.")
 
-# --- Doküman İşlemleri ---
+
 
 def insert_document(title: str, content: str, embedding: list[float] = None, file_type: str = "text", 
                     source_file: str = "", summary: str = "", tags: str = "", 
@@ -58,7 +58,7 @@ def insert_document(title: str, content: str, embedding: list[float] = None, fil
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     
-    # Ebeveyn parçaların embedding'i olmaz, sadece alt (child) parçaların olur
+
     embedding_str = json.dumps(embedding) if embedding is not None else None
     
     cursor.execute(
@@ -116,7 +116,7 @@ def get_document_by_id(doc_id: int) -> dict:
         }
     return None
 
-# --- Sohbet Geçmişi ve Oturum İşlemleri ---
+
 
 def create_session(session_id: str, title: str):
     """Yeni bir sohbet oturumu oluşturur."""

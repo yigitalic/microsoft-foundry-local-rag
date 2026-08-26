@@ -7,10 +7,10 @@ from foundry_local_sdk import Configuration, FoundryLocalManager
 async def run_evaluation():
     print("=== YEREL RAG DEĞERLENDİRME (EVALUATOR) BAŞLATILDI ===")
     
-    # Veritabanını ilklendir
+
     init_db()
     
-    # Test senaryoları
+
     test_cases = [
         {
             "category": "Bilgi Tabanı Sorusu",
@@ -26,7 +26,7 @@ async def run_evaluation():
         }
     ]
     
-    # 1. Local LLM servisini başlat
+
     print("\n[EVALUATOR] Yerel Phi-4-mini modeli ve Web servisi yükleniyor...")
     web_config = Configuration.WebService(urls="http://127.0.0.1:0")
     config = Configuration(app_name="foundry-local-test", web=web_config)
@@ -50,7 +50,7 @@ async def run_evaluation():
         print(f"\nTEST {i}: [{case['category']}]")
         print(f"SORU: '{question}'")
         
-        # A. Doküman Arama (Retrieval)
+
         chunks = retrieve_context(question, top_k=2)
         context_text = ""
         sources = []
@@ -60,7 +60,7 @@ async def run_evaluation():
             
         print(f"-> Arama Bitti. Bulunan Kaynaklar: {', '.join(sources)}")
         
-        # B. Cevap Üretimi (RAG Generation)
+
         system_prompt = (
             "You are a highly analytical on-device AI agent. Your task is to answer the user's question based ONLY on the provided Context.\n"
             "If the Context does not contain the answer, reply with 'I cannot find this information in my database.'\n"
@@ -79,7 +79,7 @@ async def run_evaluation():
         answer = response.choices[0].message.content.strip()
         print(f"CEVAP:\n{answer}")
         
-        # C. LLM-as-a-Judge Değerlendirmesi
+
         judge_prompt = f"""You are an expert AI quality inspector judging a RAG system's response.
 Evaluate the response quality based ONLY on the provided Question, Retrieved Context, and Generated Answer.
 
@@ -112,7 +112,7 @@ Explanation: [1-sentence reason for scores]"""
         print(evaluation)
         print("="*60)
         
-    # Temizlik
+
     model.unload()
     manager.stop_web_service()
     print("\nDeğerlendirme başarıyla tamamlandı.")
@@ -139,7 +139,7 @@ def run_evaluation_for_ui(client, model_id: str) -> list[dict]:
     for case in test_cases:
         question = case["question"]
         
-        # A. Doküman Arama (Retrieval)
+
         chunks = retrieve_context(question, top_k=2)
         context_text = ""
         sources = []
@@ -147,7 +147,7 @@ def run_evaluation_for_ui(client, model_id: str) -> list[dict]:
             context_text += f"\n[Parça {idx}] (Kaynak: {chunk['title']})\n{chunk['content']}\n"
             sources.append(chunk['title'])
             
-        # B. Cevap Üretimi (RAG Generation)
+
         system_prompt = (
             "You are a highly analytical on-device AI agent. Your task is to answer the user's question based ONLY on the provided Context.\n"
             "If the Context does not contain the answer, reply with 'I cannot find this information in my database.'\n"
@@ -168,7 +168,7 @@ def run_evaluation_for_ui(client, model_id: str) -> list[dict]:
         except Exception as e:
             answer = f"Error generating answer: {e}"
         
-        # C. LLM-as-a-Judge Değerlendirmesi
+
         judge_prompt = f"""You are an expert AI quality inspector judging a RAG system's response.
 Evaluate the response quality based ONLY on the provided Question, Retrieved Context, and Generated Answer.
 

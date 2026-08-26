@@ -17,7 +17,7 @@ def clear_database():
     conn.close()
     print("[SİSTEM] Veritabanı temizlendi.")
 
-# --- Dosya Tiplerine Göre Metin Çekme Fonksiyonları ---
+
 
 def extract_pdf_text(file_path: str) -> str:
     import pypdf
@@ -69,7 +69,7 @@ def extract_xlsx_text(file_path: str) -> str:
         return ""
 
 
-# --- Web Kazıyıcı (Scraper) Modülü ---
+
 
 def scrape_and_save_url(url: str) -> str:
     """Belirtilen URL'den temiz metin çeker ve documents klasörüne kaydeder."""
@@ -84,7 +84,7 @@ def scrape_and_save_url(url: str) -> str:
         
         soup = BeautifulSoup(response.content, "html.parser")
         
-        # Gereksiz script, style ve navigasyon öğelerini sil
+
         for element in soup(["script", "style", "nav", "footer", "header", "aside"]):
             element.decompose()
             
@@ -93,7 +93,7 @@ def scrape_and_save_url(url: str) -> str:
         
         full_text = f"Title: {title}\nURL: {url}\n\n" + "\n\n".join(paragraphs)
         
-        # Dosya adı üret (örn: web_scraper_google_com.txt)
+
         parsed_url = urlparse(url)
         domain = parsed_url.netloc.replace(".", "_")
         file_name = f"web_scraper_{domain}.txt"
@@ -110,7 +110,7 @@ def scrape_and_save_url(url: str) -> str:
         print(f"[HATA] Web kazıma sırasında hata oluştu: {e}")
         return None
 
-# --- Parçalama (Chunking) Yöntemleri ---
+
 
 def split_into_child_chunks(text: str, size: int = 250) -> list[str]:
     """Ebeveyn metni yaklaşık *size* karakterlik küçük alt parçalara böler."""
@@ -183,7 +183,7 @@ def get_parent_chunks_text(text: str) -> list[str]:
     """Düz metinleri büyük paragraflara göre böler (Ebeveyn parçalar)."""
     return [p.strip() for p in text.split("\n\n") if p.strip()]
 
-# --- AI ile Otomatik Özetleme ve Etiketleme ---
+
 
 def generate_summary_and_tags(text: str, filename: str, endpoint: str, model_id: str) -> tuple[str, str]:
     client = openai.OpenAI(base_url=f"{endpoint}/v1", api_key="not-needed")
@@ -221,7 +221,7 @@ def generate_summary_and_tags(text: str, filename: str, endpoint: str, model_id:
         print(f"   [HATA] Özet üretilemedi: {e}")
         return "Summary generation failed.", "failed"
 
-# --- Ana İndeksleme Fonksiyonu ---
+
 
 def run_ingestion():
     print("=== V3.0 DOKÜMAN VE KOD İNDEKSLEME BAŞLATILDI ===")
@@ -237,7 +237,7 @@ def run_ingestion():
     if not all_files:
         return
         
-    # --- ADIM 1: phi-4-mini İLE ÖZETLERİ ÜRET ---
+
     print("\n[ADIM 1] Dosya özetleri ve etiketleri phi-4-mini ile üretiliyor...")
     web_config = Configuration.WebService(urls="http://127.0.0.1:0")
     config = Configuration(app_name="foundry-local-test", web=web_config)
@@ -281,7 +281,7 @@ def run_ingestion():
     llm.unload()
     manager.stop_web_service()
     
-    # --- ADIM 2: EBEVEYN-ÇOCUK EMBEDDINGS ÜRET VE KAYDET ---
+
     print("\n[ADIM 2] Ebeveyn-Çocuk ilişkisiyle veri tabanı indeksleniyor...")
     search_engine = VectorSearchEngine()
     
@@ -305,7 +305,7 @@ def run_ingestion():
         summary = file_summaries[file_name]["summary"]
         tags = file_summaries[file_name]["tags"]
         
-        # 1. Ebeveyn parçaları çıkar (Parent Chunks)
+
         if file_type == "python":
             parent_chunks = get_parent_chunks_python(text)
         elif file_type == "javascript":
@@ -318,7 +318,7 @@ def run_ingestion():
         print(f"\nİndeksleniyor: {file_name} ({len(parent_chunks)} ana paragraf/ebeveyn)")
         
         for p_idx, p_chunk in enumerate(parent_chunks, 1):
-            # Ebeveyni veritabanına kaydet (Vektörü NULL, is_parent=1)
+
             parent_title = f"{file_name} - Parent {p_idx}"
             parent_db_id = insert_document(
                 title=parent_title,
@@ -333,11 +333,11 @@ def run_ingestion():
             )
             total_parents += 1
             
-            # 2. Ebeveyn parçayı çocuk parçalara böl (Child Chunks)
+
             child_chunks = split_into_child_chunks(p_chunk, size=250)
             
             for c_idx, c_chunk in enumerate(child_chunks, 1):
-                # Çocuk parçasını kaydet (Embedding'i var, is_parent=0, parent_id = parent_db_id)
+
                 child_title = f"{file_name} - Child {p_idx}_{c_idx}"
                 embedding = search_engine.generate_embedding(c_chunk)
                 insert_document(

@@ -15,10 +15,10 @@ from retrieval import retrieve_context, generate_expanded_queries
 from ingestion import run_ingestion, scrape_and_save_url
 from evaluator import run_evaluation_for_ui
 
-# Veritabanını ilklendir
+
 init_db()
 
-# Page Configuration & Styling
+
 st.set_page_config(
     page_title="Local RAG AI Assistant V3.0",
     page_icon="🤖",
@@ -26,7 +26,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS for Premium, Clean Design
+
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@400;700&display=swap');
@@ -114,11 +114,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Helper function to run async RAG pipeline
+
 async def run_local_rag(query: str, top_k: int = 2, file_type_filter: str = None, use_reranker: bool = False):
     from foundry_local_sdk import Configuration, FoundryLocalManager
     
-    # 1. Local LLM (phi-4-mini) servisini başlat (Sorgu genişletme ve arama için)
+
     web_config = Configuration.WebService(urls="http://127.0.0.1:0")
     config = Configuration(app_name="foundry-local-test", web=web_config)
     
@@ -141,14 +141,14 @@ async def run_local_rag(query: str, top_k: int = 2, file_type_filter: str = None
         api_key="not-needed"
     )
     
-    # --- ADIM A: ÇOKLU SORGU GENİŞLETME (Multi-Query Expansion) ---
+
     st.toast("🔍 Sorgu genişletiliyor...")
     expanded_queries = generate_expanded_queries(query, client, model.id)
-    # Genişletilen sorguları arayüzde bilgilendirme olarak göster
+
     if len(expanded_queries) > 1:
         st.toast(f"Genişletilen Sorgular: {', '.join(expanded_queries[1:])}")
         
-    # --- ADIM B: HİBRİT EBEVEYN DÖKÜMAN ARAMASI (Parent-Document Retrieval) ---
+
     filter_val = None if file_type_filter == "Hepsi" else file_type_filter
     chunks = retrieve_context(query, top_k=top_k, file_type_filter=filter_val, expanded_queries=expanded_queries, client=client, model_id=model.id, use_reranker=use_reranker)
     
@@ -157,12 +157,12 @@ async def run_local_rag(query: str, top_k: int = 2, file_type_filter: str = None
         manager.stop_web_service()
         return "I cannot find any relevant documents matching the query/filter in the database.", []
         
-    # Ebeveyn metinlerini birleştir
+
     context_text = ""
     for idx, chunk in enumerate(chunks, 1):
         context_text += f"\n[Doküman {idx}] (Kaynak: {chunk['title']})\n{chunk['content']}\n"
         
-    # --- ADIM C: CEVAP ÜRETİMİ ---
+
     system_prompt = (
         "Sen yerel olarak çalışan, son derece analitik bir yapay zeka asistanısın. Görevin, kullanıcının sorusunu YALNIZCA sağlanan Bağlam (Context) bilgilerine dayanarak Türkçe olarak yanıtlamaktır.\n\n"
         "Şu çok adımlı akıl yürütme protokolünü izle:\n"
@@ -184,13 +184,13 @@ async def run_local_rag(query: str, top_k: int = 2, file_type_filter: str = None
     
     answer = response.choices[0].message.content
     
-    # Kapatma temizliği
+
     model.unload()
     manager.stop_web_service()
     
     return answer, chunks
 
-# Streamlit Session State Initialization
+
 if "selected_session_id" not in st.session_state:
     sessions = get_sessions()
     if sessions:
@@ -202,15 +202,15 @@ if "selected_session_id" not in st.session_state:
 
 st.session_state.messages = get_session_messages(st.session_state.selected_session_id)
 
-# Main Layout Headers
+
 st.markdown("<h1 class='main-title'>🤖 Local RAG AI Assistant V3.0</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Süper Gelişmiş Ebeveyn-Çocuk Retrieval, Çoklu Sorgu ve Web Kazıyıcılı RAG Sistemi</p>", unsafe_allow_html=True)
 
-# Sidebar
+
 with st.sidebar:
     st.markdown("<div class='sidebar-logo'>⚡ FOUNDRY LOCAL V3.0</div>", unsafe_allow_html=True)
     
-    # Yeni Sohbet ve Oturum Yönetimi
+
     st.markdown("### 💬 Sohbet Oturumları")
     if st.button("➕ Yeni Sohbet Başlat", use_container_width=True):
         new_id = f"session_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
@@ -219,7 +219,7 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
         
-    # Sohbet Listesi
+
     st.markdown("<div style='max-height: 180px; overflow-y: auto; margin-bottom: 10px;'>", unsafe_allow_html=True)
     for session in get_sessions():
         is_active = session["id"] == st.session_state.selected_session_id
@@ -244,7 +244,7 @@ with st.sidebar:
     
     st.markdown("### ⚙️ Ayarlar & Dosya Yükleme")
     
-    # Arama Filtrelemesi
+
     st.markdown("<div class='sidebar-section'>", unsafe_allow_html=True)
     st.markdown("<span style='font-size:1rem;font-weight:700;'>🔍 Filtre (Metaveri)</span>", unsafe_allow_html=True)
     filter_options = ["Hepsi", "text", "pdf", "docx", "python", "javascript", "markdown", "csv", "excel"]
@@ -253,13 +253,13 @@ with st.sidebar:
     )
     st.markdown("</div>", unsafe_allow_html=True)
     
-    # Reranker Ayarları
+
     st.markdown("<div class='sidebar-section'>", unsafe_allow_html=True)
     st.markdown("<span style='font-size:1rem;font-weight:700;'>⚙️ Arama Parametreleri</span>", unsafe_allow_html=True)
     use_reranker = st.checkbox("Yerel Re-ranking (LLM) Aktif", value=False, help="Aday dokümanları yerel LLM ile yeniden puanlar ve sıralar.")
     st.markdown("</div>", unsafe_allow_html=True)
     
-    # Dosya Yükleyici
+
     st.markdown("<div class='sidebar-section'>", unsafe_allow_html=True)
     st.markdown("<span style='font-size:1rem;font-weight:700;'>📁 Belge / Kod Yükle</span>", unsafe_allow_html=True)
     uploaded_file = st.file_uploader(
@@ -279,7 +279,7 @@ with st.sidebar:
             st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
     
-    # Web Scraper (URL Kazıma)
+
     st.markdown("<div class='sidebar-section'>", unsafe_allow_html=True)
     st.markdown("<span style='font-size:1rem;font-weight:700;'>🌐 Web Sayfası Kazı & İndeksle</span>", unsafe_allow_html=True)
     url_input = st.text_input("URL girin (http...):", label_visibility="collapsed")
@@ -297,10 +297,10 @@ with st.sidebar:
             st.error("Lütfen geçerli bir URL girin.")
     st.markdown("</div>", unsafe_allow_html=True)
 
-# Main Application Tabs
+
 tab_chat, tab_analytics, tab_eval = st.tabs(["💬 Sohbet Asistanı", "📊 Veri Analitiği (Dashboard)", "🧪 Sistem Değerlendirme (Evaluator)"])
 
-# TAB 1: Chat Assistant
+
 with tab_chat:
     if not st.session_state.messages:
         st.markdown("""
@@ -317,13 +317,13 @@ with tab_chat:
         </div>
         """, unsafe_allow_html=True)
 
-    # Sohbet Geçmişini Görüntüle
+
     for msg in st.session_state.messages:
         avatar = "👤" if msg["role"] == "user" else "🤖"
         with st.chat_message(msg["role"], avatar=avatar):
             st.markdown(msg["content"])
 
-    # Kullanıcı Girişi
+
     if user_query := st.chat_input("Yerel belgeleriniz hakkında soru sorun..."):
         st.chat_message("user", avatar="👤").markdown(user_query)
         save_message(st.session_state.selected_session_id, "user", user_query)
@@ -334,7 +334,7 @@ with tab_chat:
                 
                 st.markdown(answer)
                 
-                # Akıllı Kod Renklendirmeli Kaynak Gösterimi
+
                 if chunks:
                     with st.expander("🔍 Alakalı Ebeveyn Kaynakları Göster"):
                         for chunk in chunks:
@@ -350,7 +350,7 @@ with tab_chat:
                 save_message(st.session_state.selected_session_id, "assistant", answer)
                 st.rerun()
 
-# TAB 2: Analytics Dashboard
+
 with tab_analytics:
     st.markdown("### 📊 Veritabanı ve Kütüphane İstatistikleri")
     
@@ -358,7 +358,7 @@ with tab_analytics:
     
     if db_docs:
         df = pd.DataFrame(db_docs)
-        # Sadece ebeveyn dökümanlar üzerinden dosya sayısı hesapla
+
         unique_files = df["source_file"].nunique()
         total_chunks = len(df)
         child_chunks = len(df[df["is_parent"] == 0])
@@ -372,12 +372,12 @@ with tab_analytics:
         with col3:
             st.metric("Alt Vektör Parçacıkları (Child)", child_chunks)
             
-        # Dosya Türlerine Göre Dağılım Grafiği (Sadece çocuk parçalar üzerinden)
+
         st.markdown("#### 📈 Dosya Formatı Dağılımı")
         chart_data = df[df["is_parent"] == 0]["file_type"].value_counts()
         st.bar_chart(chart_data)
         
-        # Yapay Zeka Özetleri
+
         st.markdown("#### 📂 İndekslenen Dosyalar ve Yapay Zeka Analizi")
         grouped = df.groupby("source_file").first().reset_index()
         
@@ -397,7 +397,7 @@ with tab_analytics:
     else:
         st.warning("Veritabanı boş. Lütfen sol menüden dosya yükleyin veya ingestion.py çalıştırın.")
 
-# TAB 3: System Evaluation (Evaluator UI)
+
 with tab_eval:
     st.markdown("### 🧪 Yerel RAG Değerlendirme ve Kalite Raporu")
     st.markdown("Bu panelde, RAG sistemini 3 farklı kategoride (Bilgi Tabanı, Kod/Teknik Soru, Sınır Durum) test ederek sistemin **Doğruluk (Faithfulness)** ve **Alaka (Relevance)** düzeylerini yerel yapay zeka hakemliği (LLM-as-a-Judge) ile değerlendirebilirsiniz.")
@@ -431,35 +431,35 @@ with tab_eval:
             try:
                 eval_results = run_evaluation_for_ui(client, model.id)
                 
-                # Metrik hesapla
+
                 avg_faithfulness = sum(r["faithfulness"] for r in eval_results) / len(eval_results)
                 avg_relevance = sum(r["relevance"] for r in eval_results) / len(eval_results)
                 
                 st.success("Değerlendirme başarıyla tamamlandı!")
                 
-                # Metrik kartları
+
                 col1, col2 = st.columns(2)
                 with col1:
                     st.metric("Ortalama Doğruluk (Faithfulness)", f"{avg_faithfulness:.1f} / 5.0")
                 with col2:
                     st.metric("Ortalama Alaka (Relevance)", f"{avg_relevance:.1f} / 5.0")
                     
-                # Ayrıntılı kartlar
+
                 st.markdown("#### 📋 Senaryo Detayları")
                 for idx, res in enumerate(eval_results, 1):
                     with st.container():
                         st.markdown(f"##### **Senaryo {idx}: {res['category']}**")
                         st.markdown(f"**Soru:** `{res['question']}`")
                         
-                        # Kaynaklar
+
                         srcs_html = " ".join([f"<span class='tag-badge'>{s}</span>" for s in res['sources']])
                         st.markdown(f"**Bulunan Kaynaklar:** {srcs_html}", unsafe_allow_html=True)
                         
-                        # Cevap
+
                         st.markdown(f"**Üretilen Cevap:**")
                         st.info(res['answer'])
                         
-                        # LLM Judge Puanları
+
                         col_f, col_r = st.columns(2)
                         with col_f:
                             st.markdown(f"**Doğruluk Puanı:** `{res['faithfulness']}/5` 🎯")

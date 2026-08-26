@@ -14,18 +14,18 @@ class VectorSearchEngine:
     """Yerel model ile embedding üreten ve kosinüs benzerliği araması yapan motor."""
     
     def __init__(self):
-        # Önbelleği ortak klasörde tutacak şekilde başlatıyoruz
+
         config = Configuration(app_name="foundry-local-test")
         try:
             FoundryLocalManager.initialize(config)
         except Exception:
-            # Singleton zaten başlatılmışsa
+
             pass
             
         self.manager = FoundryLocalManager.instance
         self.catalog = self.manager.catalog
         
-        # 0.6B parametreli hafif embedding modelini alıyoruz
+
         model_name = "qwen3-embedding-0.6b"
         self.model = self.catalog.get_model(model_name)
         
