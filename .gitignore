@@ -15,3 +15,14 @@ scratch/
 Thumbs.db
 .vscode/
 .idea/
+
+# Video files
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.flv
+*.mpeg
+*.mpg
+

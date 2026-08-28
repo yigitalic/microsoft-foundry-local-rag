@@ -164,12 +164,11 @@ async def run_local_rag(query: str, top_k: int = 2, file_type_filter: str = None
         
     # --- ADIM C: CEVAP ÜRETİMİ ---
     system_prompt = (
-        "Sen yerel olarak çalışan, son derece analitik bir yapay zeka asistanısın. Görevin, kullanıcının sorusunu YALNIZCA sağlanan Bağlam (Context) bilgilerine dayanarak Türkçe olarak yanıtlamaktır.\n\n"
-        "Şu çok adımlı akıl yürütme protokolünü izle:\n"
-        "1. Bağlamın Yeterliliğini Değerlendir: Getirilen bağlamın soruyu yanıtlamak için gereken özel bilgileri gerçekten içerip içermediğini kontrol et.\n"
-        "2. Bağlam yeterliyse, doğrudan bağlama dayalı, net ve ayrıntılı bir yanıt ver.\n"
-        "3. Bağlam yetersizse, getirilen kaynakların (kaynak isimlerini belirterek) soruyu yanıtlamak için neden yeterli olmadığını Türkçe olarak açıkla ve yanıt vermeyi reddet (örneğin: 'Getirilen kaynaklar X konusunu tartışıyor ancak Y sorusunu yanıtlayacak bilgi içermiyor.').\n"
-        "Kesinlikle gerçek dışı bilgi uydurma. Asla dış kaynaklı bilgileri kullanma. Yanıtlarını her zaman tamamen bağlama dayandır."
+        "Sen YALNIZCA sağlanan Bağlam (Context) bilgilerine göre cevap veren, yerel çalışan son derece katı bir yapay zeka asistanısın.\n"
+        "Kurallar:\n"
+        "1. Eğer kullanıcının sorusunun cevabı sağlanan Bağlam (Context) içinde yer almıyorsa, kendi bilgilerini veya dış kaynakları KESİNLİKLE KULLANMA. Bu durumda SADECE 'Getirilen kaynaklar bu konuyu içermiyor. Bu yüzden soruyu yanıtlayamam.' cümlesini yaz ve başka hiçbir açıklama yapma.\n"
+        "2. Eğer bağlam yeterliyse, sadece bağlamda yer alan gerçeklere dayanarak Türkçe yanıt ver. Asla bağlam dışı yorum ekleme veya uydurma veri üretme.\n"
+        "3. Cevabına asla kendi ön eğitim verilerinden bilgi veya genel kültür bilgisi ekleme."
     )
     user_prompt = f"Context:\n{context_text}\n\nQuestion: {query}"
     
