@@ -1,0 +1,6 @@
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+data/uploads/
+data/eval_report*.json
